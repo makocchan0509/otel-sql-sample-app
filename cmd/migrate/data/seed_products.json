@@ -1,0 +1,22 @@
+[
+  {
+    "name": "Laptop",
+    "price": 1299.99,
+    "stock": 50
+  },
+  {
+    "name": "Smartphone",
+    "price": 799.99,
+    "stock": 100
+  },
+  {
+    "name": "Headphones",
+    "price": 199.99,
+    "stock": 200
+  },
+  {
+    "name": "Monitor",
+    "price": 399.99,
+    "stock": 75
+  }
+]

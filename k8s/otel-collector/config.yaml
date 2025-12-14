@@ -1,0 +1,40 @@
+apiVersion: v1
+data:
+  otelcollector-config.yaml: |-
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+
+    processors:
+      batch: {}
+      resourcedetection:
+        detectors: [gcp]
+        override: false
+      resource:
+        attributes:
+        - key: gcp.project_id
+          value: "xxxxxxxxx"
+          action: upsert
+    exporters:
+      debug:
+
+      otlp:
+        endpoint: "telemetry.googleapis.com:443"
+        auth:
+          authenticator: googleclientauth
+
+    extensions:
+      googleclientauth:
+      
+    service:
+      extensions: [googleclientauth]
+      pipelines:
+        traces:
+          receivers: [otlp]
+          processors: [batch,resourcedetection,resource]
+          exporters: [debug,otlp]
+kind: ConfigMap
+metadata:
+  name: otel-collector

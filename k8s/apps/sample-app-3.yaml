@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-apps-3
+  labels:
+    app: sample-apps-3
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sample-apps-3
+  template:
+    metadata:
+      labels:
+        app: sample-apps-3
+    spec:
+      serviceAccountName: xxxxxxxxx
+      containers:
+      - name: cloud-sql-proxy
+        image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:latest
+        ports:
+        - containerPort: 3306
+        args:
+        - --address=0.0.0.0
+        - --private-ip
+        - --port=3306
+        - xxxxxxxxx:asia-northeast1:free-trial-first-project
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "52Mi"
+      - name: sample-apps-3
+        image: asia-northeast1-docker.pkg.dev/xxxxxxxxx/apps/otel-sql-sample-app
+        ports:
+        - containerPort: 8080
+        env:
+        - name: APP_NAME
+          value: sample-apps-3
+        - name: APP_PORT
+          value: "8080"
+        - name: OTEL_AGENT_ENDPOINT
+          value: otel-collector:4317
+        - name: PROJECT_ID
+          value: xxxxxxxxx
+        - name: REPOSITORY
+          value: xxxxxxxxx
+        - name: DB_USER
+          value: app
+        - name: DB_PASSWORD
+          value: app
+        - name: DB_HOST
+          value: "127.0.0.1"
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_NAME
+          value: test
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "52Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: sample-apps-3
+  name: sample-apps-3
+spec:
+  ports:
+  - port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: sample-apps-3
